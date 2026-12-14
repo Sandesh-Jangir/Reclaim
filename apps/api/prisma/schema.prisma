@@ -1,0 +1,88 @@
+// Starter Prisma schema for Reclaim (SQLite).
+// The backend agent owns this file and may refine it, keeping the API contract in
+// packages/shared/src/index.ts intact.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String?  @unique
+  passwordHash String
+  displayName  String
+  bio          String?
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+
+  posts     Post[]
+  likes     Like[]
+  reposts   Repost[]
+  followers Follow[] @relation("FollowFollower")
+  following Follow[] @relation("FollowFollowee")
+}
+
+model Post {
+  id         String   @id @default(cuid())
+  content    String
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  repostOfId String?
+  parentId   String?
+  parent     Post?    @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies    Post[]   @relation("Replies")
+  createdAt  DateTime @default(now())
+
+  likes    Like[]
+  reposts  Repost[]
+  hashtags PostHashtag[]
+}
+
+model Like {
+  userId String
+  postId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+}
+
+model Repost {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+}
+
+model Follow {
+  followerId String
+  followeeId String
+  createdAt  DateTime @default(now())
+  follower   User     @relation("FollowFollower", fields: [followerId], references: [id], onDelete: Cascade)
+  followee   User     @relation("FollowFollowee", fields: [followeeId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followeeId])
+}
+
+model Hashtag {
+  tag   String        @id
+  posts PostHashtag[]
+}
+
+model PostHashtag {
+  postId String
+  tag    String
+  post   Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  hashtag Hashtag @relation(fields: [tag], references: [tag], onDelete: Cascade)
+
+  @@id([postId, tag])
+}

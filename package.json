@@ -1,0 +1,18 @@
+{
+  "name": "reclaim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reclaim — a Twitter-like social media app (Next.js web + Node/Express API + Prisma/SQLite)",
+  "scripts": {
+    "dev": "pnpm --parallel --filter ./apps/* dev",
+    "dev:web": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api dev",
+    "build": "pnpm --filter api build && pnpm --filter web build",
+    "typecheck": "pnpm --filter api typecheck && pnpm --filter web exec tsc --noEmit",
+    "setup": "pnpm install && pnpm --filter api exec prisma generate && pnpm --filter api db:push && pnpm --filter api db:seed"
+  },
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=20"
+  }
+}
