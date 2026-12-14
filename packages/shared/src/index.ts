@@ -28,9 +28,13 @@ export interface ApiUser {
 }
 
 export interface ApiPost {
+  /**
+   * For a repost feed entry this is the ORIGINAL post's id (likes/reposts/deletes
+   * act on the original); for a normal post it is the row's own id.
+   */
   id: string;
   content: string;
-  createdAt: string; // ISO 8601
+  createdAt: string; // ISO 8601 (for reposts: when the repost happened)
   author: ApiUser;
   /** Set when this row is a repost — id of the original post. */
   repostOfId: string | null;
@@ -41,6 +45,8 @@ export interface ApiPost {
   repliesCount: number;
   likedByMe: boolean;
   repostedByMe: boolean;
+  /** For repost feed entries: the user who reposted. Null for normal posts. */
+  repostedBy: ApiUser | null;
   hashtags: string[];
 }
 
