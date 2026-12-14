@@ -19,4 +19,10 @@ pnpm-debug.log*
 **/scratch-*.mjs
 **/scratch-*.ts
 **/probe.ts
+apps/api/smoke.mjs
+apps/api/smoke.ps1
+apps/api/smoke-results.txt
+apps/api/dist-seed/
+*.log
+*.html
 coverage/
